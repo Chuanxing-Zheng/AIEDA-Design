@@ -8,6 +8,7 @@
 | 导出分压器制造文件 | 为设计命令添加 `--manufacturing` | BOM 与贴装表位号、料号及封装一致，Gerber 铜层和板框存在 | [设计摘要](divider-design-report.json) |
 | 生成带接口分压器 | 添加 `--header --manufacturing` | J1 引脚网络正确，DRC 和飞线为 0，镀铜钻孔存在 | [接口摘要](divider-header-report.json) |
 | 核对库外形 | 带接口模式在布线前和保存后检查 Component Shape 层 | 支持的矩形外形不相交且位于板内，未知机械尺寸单独标记 | [外形复验](divider-shape-report.json) |
+| 修订接口孔径 | 添加 `--header --recommended-hole --manufacturing` | 原生重开保留 1.02 mm，镀通孔钻孔文件有 3 个对应孔 | [孔径验收](divider-hole-report.json) |
 | 指定电阻同封装换料 | 按 [原生演示](native-demo.md) 运行 | R1 换料，R2 保持，保存重开后网络一致 | [原生摘要](native-report.json) |
 | 制造文件一致 | 核对同版 BOM 与贴装表 | 检查通过，退出码 0 | [离线报告](demo-report.json) |
 | 拒绝旧 BOM | 混用旧 BOM 与新贴装表 | 检出差异，退出码 1 | [离线报告](demo-report.json) |
@@ -33,6 +34,8 @@ python -B tests/test_offline.py BomTests.test_wrong_footprint_is_rejected
 ## 展示目标
 
 展示 Codex 如何调用嘉立创 EDA 专业版，按规格生成双电阻分压器，并在独立工程中完成指定电阻换料。两条流程均保留可核验结果。[完整演示](competition-demo.mp4)展示换料流程，参数化设计可按[设计说明](divider-design.md)复现。视频制作方法见[视频说明](video-script.md)。
+
+[分压器补充说明](divider-evidence.mp4)使用 EDA 原生导出图和验收报告，展示接口、孔径修订与钻孔核验。该视频为说明卡，编辑器实录见[完整演示](competition-demo.mp4)。生成方式见[分压器说明](divider-design.md)。
 
 ## 建议演示顺序
 

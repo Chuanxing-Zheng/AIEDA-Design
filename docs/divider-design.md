@@ -79,3 +79,10 @@ python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $cata
 计算假设理想电压源、固定电阻负载和直流稳态。温漂、源阻抗、负载变化、瞬态、器件额定值随温度变化和实物性能需另行验证。零 DRC 不代表量产放行。
 
 带连接器的工程可使用 `--header --recommended-hole --manufacturing`，将 J1 的工程封装孔径修订为图纸推荐的 1.02 mm。原生重开和镀通孔钻孔文件均已核对，见[孔径验收报告](divider-hole-report.json)。成品孔公差、插接方向和装配空间仍需实物确认。重新同步库封装可能覆盖工程内修改。
+
+原生导出图见[原理图](native-evidence/divider-header-schematic.png)和[PCB 顶面](native-evidence/divider-header-pcb-top.png)。[64 秒说明视频](divider-evidence.mp4)使用这些图和验收报告制作。重新生成视频需 Pillow、FFmpeg 和中文字体。
+
+```powershell
+python -m pip install Pillow
+python -B tools/build_divider_evidence_video.py --output divider-evidence-new.mp4
+```

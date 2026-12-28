@@ -8,6 +8,8 @@ Codex Agent Skill 调用嘉立创 EDA 专业版 CLI，按直流规格生成双�
 
 添加 `--header` 可生成带 2.54 mm 三针通孔接口的版本，J1 依次连接 VIN、MID、GND。[带接口验证报告](docs/divider-header-report.json)记录网表和镀铜钻孔检查结果。[库外形复验](docs/divider-shape-report.json)记录布线前后间距，厂家尺寸图仍需核对。
 
+添加 `--header --recommended-hole --manufacturing` 可将 J1 工程孔径修订为 1.02 mm，并核对实际钻孔导出。[孔径验收](docs/divider-hole-report.json) · [64 秒原生图与报告说明](docs/divider-evidence.mp4)。成品孔公差与装配空间仍需实物确认。
+
 **原生演示**　[从零构建分压器并验证换料](docs/native-demo.md)已在 EDA 4.1.128 上复跑通过，包含原理图、PCB、重开检查和制造文件核对。
 
 [查看本次原生验证证据](docs/native-evidence/README.md)、[编辑器实录](docs/native-evidence/editor-recording.mp4)和[比赛完整演示](docs/competition-demo.mp4)。
