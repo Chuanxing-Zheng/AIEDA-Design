@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="260" viewBox="0 0 760 260" role="img" aria-labelledby="title desc">
+  <title id="title">分压器连接与 R1 换料示意</title>
+  <desc id="desc">VIN 通过 R1 和 R2 串联至 GND，中间节点为 MID。仅 R1 从 C23186 换为 C144111。</desc>
+  <rect width="760" height="260" rx="14" fill="#f3f6fa"/>
+  <g font-family="Arial, Noto Sans CJK SC, sans-serif" fill="#18334d">
+    <text x="28" y="38" font-size="19" font-weight="bold">Voltage divider · R1 revision</text>
+    <g stroke="#315974" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M65 115 H150 M240 115 H375 M465 115 H550"/>
+      <rect x="150" y="101" width="90" height="28" rx="3" fill="#d7e9f8"/>
+      <rect x="375" y="101" width="90" height="28" rx="3" fill="#fff"/>
+      <circle cx="308" cy="115" r="5" fill="#315974"/>
+    </g>
+    <g font-size="15" text-anchor="middle">
+      <text x="65" y="94">VIN</text><text x="195" y="89" font-weight="bold">R1</text>
+      <text x="308" y="94">MID</text><text x="420" y="89" font-weight="bold">R2</text><text x="550" y="94">GND</text>
+      <text x="195" y="153">5.1 kΩ</text><text x="420" y="153">5.1 kΩ</text>
+    </g>
+    <rect x="28" y="188" width="704" height="48" rx="8" fill="#18334d"/>
+    <text x="48" y="218" fill="#fff" font-size="17">R1  C23186  →  C144111</text>
+    <text x="492" y="218" fill="#cbe2f5" font-size="15">R2  unchanged</text>
+  </g>
+</svg>

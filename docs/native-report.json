@@ -1,0 +1,22 @@
+{
+  "eda_version": "4.1.128",
+  "source_netlist_verified": true,
+  "source_drc": 0,
+  "source_rats": 0,
+  "revision": {
+    "ref": "R1",
+    "old": "C23186",
+    "newPart": "C144111",
+    "geometryUnchanged": true,
+    "networksUnchanged": true
+  },
+  "reopened": true,
+  "reopened_drc": 0,
+  "reopened_rats": 0,
+  "bom_placement_check": true,
+  "exports": [
+    "revision-Gerber.zip",
+    "revision-BOM.xlsx",
+    "revision-PickPlace.xlsx"
+  ]
+}

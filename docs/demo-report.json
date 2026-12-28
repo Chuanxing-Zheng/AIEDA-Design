@@ -1,0 +1,38 @@
+{
+  "scope": "synthetic BOM validation only; no EDA session",
+  "cases": {
+    "same_revision": {
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "matches_expectation": true,
+      "detail": {
+        "pass": true,
+        "errors": []
+      }
+    },
+    "stale_bom": {
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "matches_expectation": true,
+      "detail": {
+        "pass": false,
+        "errors": [
+          "device/footprint mismatch R1",
+          "expected supplier part mismatch R1"
+        ]
+      }
+    },
+    "wrong_footprint": {
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "matches_expectation": true,
+      "detail": {
+        "pass": false,
+        "errors": [
+          "device/footprint mismatch R1"
+        ]
+      }
+    }
+  },
+  "passed": true
+}

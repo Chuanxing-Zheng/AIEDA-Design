@@ -1,0 +1,16 @@
+{
+  "schematic_name": "REPLACE_WITH_SCHEMATIC_NAME",
+  "page_name": "REPLACE_WITH_PAGE_NAME",
+  "page_uuid": "REPLACE_WITH_PAGE_UUID",
+  "pcb_uuid": "REPLACE_WITH_PCB_UUID",
+  "ref": "R3",
+  "old_part": "REPLACE_WITH_OLD_LCSC_PART",
+  "new_part": "REPLACE_WITH_NEW_LCSC_PART",
+  "approved": {
+    "Value": "REPLACE_WITH_VALUE",
+    "Tolerance": "REPLACE_WITH_TOLERANCE",
+    "Power(Watts)": "REPLACE_WITH_POWER",
+    "Voltage-Supply(Max)": "REPLACE_WITH_VOLTAGE",
+    "Supplier Footprint": "REPLACE_WITH_FOOTPRINT"
+  }
+}
