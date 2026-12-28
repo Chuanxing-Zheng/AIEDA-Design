@@ -98,4 +98,6 @@ python -B tests/compare.py --cli $cli --project $src --config config.local.json 
 
 ## 嘉立创 EDA AI 生态热身赛
 
-比赛展示建议与验收边界见 [演示提纲](docs/competition.md)。
+#嘉立创EDA AI生态热身赛
+
+目标、验收方法和三个独立运行案例见 [比赛目标验收表](docs/competition.md)。录制时可使用 [演示脚本](docs/video-script.md)。

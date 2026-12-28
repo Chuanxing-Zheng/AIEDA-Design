@@ -1,5 +1,31 @@
 # 比赛演示提纲
 
+## 目标验收表
+
+| 目标 | 运行或检查方法 | 通过条件 | 证据 |
+|---|---|---|---|
+| 指定电阻同封装换料 | 按 [原生演示](native-demo.md) 运行 | R1 换料，R2 保持，保存重开后网络一致 | [原生摘要](native-report.json) |
+| 制造文件一致 | 核对同版 BOM 与贴装表 | 检查通过，退出码 0 | [离线报告](demo-report.json) |
+| 拒绝旧 BOM | 混用旧 BOM 与新贴装表 | 检出差异，退出码 1 | [离线报告](demo-report.json) |
+| 拒绝封装不一致 | 使用错误封装的贴装表 | 检出差异，退出码 1 | [离线报告](demo-report.json) |
+| 保留源工程 | 使用独立输出目录执行换料 | 原工程不改动，输出含核验回执 | [工作流程](../.agents/skills/aieda-design/references/workflow.md) |
+
+## 三个可运行案例
+
+先在仓库根目录执行 `python -m pip install -r requirements.txt`。以下案例使用合成数据，无需 EDA。每条命令均应返回 0，表示断言符合预期。
+
+```powershell
+python -B tests/test_offline.py BomTests.test_same_revision_and_exact_supplier_suffix
+python -B tests/test_offline.py BomTests.test_stale_bom_is_rejected
+python -B tests/test_offline.py BomTests.test_wrong_footprint_is_rejected
+```
+
+也可执行 `python -B examples/offline_demo.py --out demo-run` 查看实际生成的表格和报告。输出目录必须尚不存在。离线案例验证制造文件检查，原生换料需按上表单独复现。
+
+## 开发记录与提交边界
+
+公开仓库从首次公开快照开始保留真实提交记录。此前的本地开发和验证见 [验收记录](validation.md)。公开提交历史无法证明此前每一步的时间顺序，后续改动应通过真实提交记录保留。
+
 ## 展示目标
 
 展示 Codex 如何调用嘉立创 EDA 专业版，把指定电阻的换料操作落实到独立工程，并留下可核验的结果。当前 Skill 聚焦单个位号的同封装电阻替换。
@@ -14,4 +40,4 @@
 
 ## 提交前核查
 
-按照比赛当期官方要求核对报名资格、提交入口、视频时长、授权和必填材料。仓库提供复现代码与验证记录。原生器件库和工程文件的公开许可需单独确认。当前演示未覆盖任意电路自动设计、实物性能或量产放行。
+按照[赛事活动页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)核对报名资格、提交入口、视频要求、授权和必填材料。README 与视频简介保留话题 `#嘉立创EDA AI生态热身赛`。仓库提供复现代码与验证记录。原生器件库和工程文件的公开许可需单独确认。当前演示未覆盖任意电路自动设计、实物性能或量产放行。

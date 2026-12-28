@@ -52,6 +52,11 @@ class BomTests(unittest.TestCase):
         self.assertIn('missing R2',errors)
         self.assertIn('device/footprint mismatch R1',errors)
 
+    def test_wrong_footprint_is_rejected(self):
+        b = self.bom([['R1','C100002','TEST-B','R0603']])
+        p = self.placement([['R1','TEST-B_C100002','R0805']])
+        self.assertEqual(check(b,p,'R1','C100002'), ['device/footprint mismatch R1'])
+
     def test_unknown_fields_fail(self):
         b = self.bom([['R1','C100002',None,'R0603']])
         p = self.placement([['R1','TEST-B','R0603']])
