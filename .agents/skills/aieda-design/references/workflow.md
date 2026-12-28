@@ -8,4 +8,4 @@
 
 运行 python scripts/revise.py --help 查看入口。配置模板见 references/config.template.json。运行 scripts/inspect_project.py 获取图页和 PCB 标识。运行时自动绑定副本的项目标识。模板中的占位符须全部替换。
 
-CLI invoke 超时不保证编辑已停止。超时后保留会话与副本，先核实实际执行状态，禁止自动重试。保存回执须结合重开验证。几何核对范围为器件位置、旋转、封装标识及网络，未覆盖逐线几何比较。
+CLI invoke 超时不保证编辑已停止。脚本识别结构化超时、未知状态和无法解析的回执，保留会话与副本，并写入 `session-uncertain.json`。先核实实际执行状态，禁止自动重试。保存回执须结合重开验证。几何核对范围为器件位置、旋转、封装标识及网络，未覆盖逐线几何比较。

@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import time
+from cli_result import decode_result, UncertainExecution
 
 HERE = Path(__file__).resolve().parent
 SPECS = ("Value", "Tolerance", "Power(Watts)", "Voltage-Supply(Max)", "Supplier Footprint")
@@ -36,10 +37,12 @@ def main():
         except subprocess.TimeoutExpired:
             uncertain = True
             raise RuntimeError("CLI 超时，状态未知。保留副本并核实会话，勿自动重试")
-        data = json.loads(r.stdout.lstrip("\ufeff"))
-        if r.returncode or not data.get("ok"):
-            raise RuntimeError(str(data.get("error") or r.stderr))
-        return data.get("value")
+        try:
+            return decode_result(r.stdout, r.returncode, r.stderr, str(args[0]))
+        except UncertainExecution:
+            uncertain = True
+            (out / "uncertain-response.txt").write_text(r.stdout + "\n" + r.stderr, encoding="utf8")
+            raise
 
     def invoke(code):
         f = out / "inspect.js"
@@ -51,9 +54,9 @@ def main():
         if not doctor.get("connected") or not doctor.get("versionMatch"):
             raise RuntimeError("EDA 桥接未连接或版本不匹配")
         opened = call("open", "--path", project / src.name, "--headless", "true")
-        session = opened["sessionId"]
         if Path(opened["path"]).resolve() != (project / src.name).resolve():
             raise RuntimeError("会话路径不匹配")
+        session = opened["sessionId"]
         for _ in range(15):
             state = invoke((HERE / "ready.js").read_text(encoding="utf8")) or {}
             if state.get("schematics") and state.get("pcbs"):
@@ -80,6 +83,10 @@ return (await eda.sch_PrimitiveComponent.getAll()).filter(x=>x.getState_Designat
         (out / "inspection.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf8")
         print(out / "inspection.json")
     finally:
+        if uncertain:
+            (out / "session-uncertain.json").write_text(
+                json.dumps({"sessionId": session, "action": "核查会话和工程，勿自动重试"}, ensure_ascii=False),
+                encoding="utf8")
         if session and not uncertain:
             call("session", "close", "--session", session, "--destroy", "true")
 

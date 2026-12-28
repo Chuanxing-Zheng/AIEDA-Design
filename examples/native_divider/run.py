@@ -4,9 +4,12 @@ import json
 from pathlib import Path
 import subprocess
 import sys
+import time
 
 HERE = Path(__file__).resolve().parent
 SKILL = HERE.parents[1] / '.agents/skills/aieda-design/scripts'
+sys.path.insert(0, str(SKILL))
+from cli_result import decode_result, UncertainExecution
 
 
 def main():
@@ -35,10 +38,11 @@ def main():
             raise RuntimeError('CLI 超时，会话状态未知。请先检查会话，勿自动重发')
         (logs / (label + '.stdout')).write_text(p.stdout, encoding='utf8')
         (logs / (label + '.stderr')).write_text(p.stderr, encoding='utf8')
-        data = json.loads(p.stdout.lstrip('\ufeff\r\n '))
-        if p.returncode or not data.get('ok'):
-            raise RuntimeError(label + ': ' + str(data.get('error') or p.stderr))
-        return data.get('value')
+        try:
+            return decode_result(p.stdout, p.returncode, p.stderr, label)
+        except UncertainExecution:
+            uncertain = True
+            raise
 
     try:
         doctor = call('doctor', 'doctor') or {}
@@ -47,9 +51,21 @@ def main():
         result = None
         for stage in ('place', 'move', 'wire', 'board', 'sync', 'layout', 'route', 'verify'):
             opened = call(stage + '-open', 'open', '--path', project, '--headless', 'true')
-            session = opened['sessionId']
             if Path(opened['path']).resolve() != project:
                 raise RuntimeError('会话路径不匹配')
+            session = opened['sessionId']
+            for attempt in range(20):
+                state = call(f'{stage}-ready-{attempt}', 'invoke', '--session', session, '--ext-uuid', 'eda',
+                             '--code-file', SKILL / 'ready.js', '--timeout', '30000') or {}
+                sheets, boards = state.get('schematics', []), state.get('pcbs', [])
+                if (len(sheets) == len(boards) == 1 and sheets[0].get('name') == 'Divider'
+                        and boards[0].get('name') == 'DividerPCB'
+                        and sheets[0].get('parentProjectUuid')
+                        and sheets[0].get('parentProjectUuid') == boards[0].get('parentProjectUuid')):
+                    break
+                time.sleep(2)
+            else:
+                raise RuntimeError('工程文档未就绪或身份不匹配，停止写入')
             result = call(stage + '-invoke', 'invoke', '--session', session, '--ext-uuid', 'eda',
                           '--code-file', HERE / (stage + '.js'), '--timeout', '180000')
             call(stage + '-close', 'session', 'close', '--session', session, '--destroy', 'true')
@@ -67,6 +83,10 @@ def main():
                         '--out', str(out / 'summary.json')], check=True)
         print('原创演示完成', out)
     finally:
+        if uncertain:
+            (logs / 'session-uncertain.json').write_text(
+                json.dumps({'sessionId': session, 'action': '核查会话和工程，勿自动重试'}, ensure_ascii=False),
+                encoding='utf8')
         if session and not uncertain:
             call('close-final', 'session', 'close', '--session', session, '--destroy', 'true')
 

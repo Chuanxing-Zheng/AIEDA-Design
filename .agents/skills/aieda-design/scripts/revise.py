@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+from cli_result import decode_result, UncertainExecution
 import re
 import shutil
 import subprocess
@@ -73,10 +74,11 @@ def main():
             raise RuntimeError("CLI 超时，执行状态未知。保留会话，核查后再处理")
         (logs / (name + ".stdout")).write_text(p.stdout, encoding="utf8")
         (logs / (name + ".stderr")).write_text(p.stderr, encoding="utf8")
-        data = json.loads(p.stdout.lstrip("\ufeff"))
-        if p.returncode or not data.get("ok"):
-            raise RuntimeError(f"{name}: {data.get('error')}")
-        return data.get("value")
+        try:
+            return decode_result(p.stdout, p.returncode, p.stderr, name)
+        except UncertainExecution:
+            uncertain = True
+            raise
 
     def invoke(name, template):
         code = (HERE / template).read_text(encoding="utf8").replace(
@@ -98,9 +100,9 @@ def main():
         if not doctor.get("connected") or not doctor.get("versionMatch"):
             raise RuntimeError("EDA 桥接未连接或版本不匹配")
         opened = call("open", "open", "--path", project / src.name, "--headless", "true")
-        session = opened["sessionId"]
         if Path(opened["path"]).resolve() != (project / src.name).resolve():
             raise RuntimeError("会话路径不匹配")
+        session = opened["sessionId"]
         state = wait_ready("open")
         sheets = [s for s in state["schematics"] if s["name"] == cfg["schematic_name"]
                   and any(p["uuid"] == cfg["page_uuid"] and p["name"] == cfg["page_name"]
@@ -129,6 +131,10 @@ def main():
             raise RuntimeError("制造文件核对失败：" + result.stderr + result.stdout)
         print("工程及回执已保存", out)
     finally:
+        if uncertain:
+            (logs / "session-uncertain.json").write_text(
+                json.dumps({"sessionId": session, "action": "核查会话和工程，勿自动重试"}, ensure_ascii=False),
+                encoding="utf8")
         if session and not uncertain:
             call("close-final", "session", "close", "--session", session, "--destroy", "true")
 
