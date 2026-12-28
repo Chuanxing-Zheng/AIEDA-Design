@@ -1,0 +1,94 @@
+"""按直流规格在新目录创建嘉立创分压器工程。"""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent))
+from cli_result import decode_result, UncertainExecution
+from plan import plan
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__)
+    for key in ('cli', 'spec', 'catalog', 'out'):
+        ap.add_argument('--'+key, required=True)
+    a = ap.parse_args()
+    spec = json.loads(Path(a.spec).read_text(encoding='utf8'))
+    catalog = json.loads(Path(a.catalog).read_text(encoding='utf8'))
+    selected = plan(spec, catalog)
+    out = Path(a.out).resolve()
+    if out.exists():
+        ap.error('输出目录必须不存在')
+    out.mkdir(parents=True)
+    logs = out/'receipts'
+    logs.mkdir()
+    (out/'plan.json').write_text(json.dumps(selected, ensure_ascii=False, indent=2), encoding='utf8')
+    session, uncertain = None, False
+
+    def call(label, *args):
+        nonlocal uncertain
+        try:
+            p = subprocess.run([a.cli, *map(str, args)], capture_output=True,
+                               encoding='utf8', errors='replace', timeout=240)
+        except subprocess.TimeoutExpired:
+            uncertain = True
+            raise UncertainExecution(label + ': CLI 超时，先核查会话')
+        (logs/(label+'.stdout')).write_text(p.stdout, encoding='utf8')
+        (logs/(label+'.stderr')).write_text(p.stderr, encoding='utf8')
+        try:
+            return decode_result(p.stdout, p.returncode, p.stderr, label)
+        except UncertainExecution:
+            uncertain = True
+            raise
+
+    try:
+        doctor = call('doctor', 'doctor') or {}
+        if not doctor.get('connected') or not doctor.get('versionMatch'):
+            raise RuntimeError('EDA 桥接未连接或版本不匹配')
+        subprocess.run([sys.executable, '-B', str(HERE/'build_blank.py'), str(out)], check=True)
+        project = out/'DividerDemo/DividerDemo.eprj3'
+        result = {}
+        for stage in ('place_configured', 'move', 'wire', 'board', 'sync', 'layout', 'route', 'verify', 'verify_parts'):
+            opened = call(stage+'-open', 'open', '--path', project, '--headless', 'true')
+            if Path(opened['path']).resolve() != project:
+                raise RuntimeError('会话路径不匹配')
+            session = opened['sessionId']
+            for n in range(20):
+                state = call(f'{stage}-ready-{n}', 'invoke', '--session', session, '--ext-uuid', 'eda',
+                             '--code-file', HERE.parent/'ready.js', '--timeout', '30000') or {}
+                s, p = state.get('schematics', []), state.get('pcbs', [])
+                if (len(s) == len(p) == 1 and s[0].get('name') == 'Divider'
+                        and p[0].get('name') == 'DividerPCB' and s[0].get('parentProjectUuid')
+                        and s[0].get('parentProjectUuid') == p[0].get('parentProjectUuid')):
+                    break
+                time.sleep(2)
+            else:
+                raise RuntimeError('工程文档未就绪或身份不匹配')
+            code = HERE/(stage+'.js')
+            if stage in ('place_configured', 'verify_parts'):
+                bound = logs/(stage+'.js')
+                bound.write_text(code.read_text(encoding='utf8').replace(
+                    'DESIGN_CONFIG', json.dumps(selected, ensure_ascii=True), 1), encoding='utf8')
+                code = bound
+            result[stage] = call(stage+'-invoke', 'invoke', '--session', session, '--ext-uuid', 'eda',
+                                 '--code-file', code, '--timeout', '180000')
+            call(stage+'-close', 'session', 'close', '--session', session, '--destroy', 'true')
+            session = None
+        summary = {'plan': selected, 'netlist_verified': result['verify']['netlistVerified'],
+                   'drc': result['verify']['drc'], 'rats': result['verify']['rats'],
+                   'reopened_parts': result['verify_parts']}
+        (out/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf8')
+        print('原生分压器已生成', out)
+    finally:
+        if uncertain:
+            (logs/'session-uncertain.json').write_text(json.dumps({'sessionId': session}), encoding='utf8')
+        elif session:
+            call('close-final', 'session', 'close', '--session', session, '--destroy', 'true')
+
+
+if __name__ == '__main__':
+    main()

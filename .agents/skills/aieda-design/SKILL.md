@@ -1,9 +1,18 @@
 ---
 name: aieda-design
-description: 在嘉立创 EDA 专业版工程副本中受控替换指定电阻，核验原理图、PCB、网络及制造导出。用户要求指定料号改版、拒绝不兼容换料或检查旧 BOM 时使用。
+description: 用嘉立创 EDA 专业版从直流规格生成双电阻分压器，或在工程副本中受控替换指定电阻，核验原理图、PCB、网络及制造导出。用户要求分压器设计、指定料号改版或检查旧 BOM 时使用。
 ---
 
-# AIEDA 改版助手
+# AIEDA 设计助手
+
+## 从规格生成分压器
+
+1. 读取 references/divider-spec.example.json 和 references/divider-catalog.example.json。确认输入电压范围、目标输出、固定负载、误差上限和功率降额。负载开路时将 load_ohm 设为 null。
+2. 只使用设计者批准且规格完整的 0603 电阻目录。先执行 scripts/divider/plan.py，检查最坏情况误差、功耗与耐压。无可行组合时报告约束并停止生成。
+3. 用 scripts/divider/design.py 指定 CLI、规格、目录和不存在的输出目录。脚本逐项核对 EDA 库规格，在新工程中摆件、连线、同步 PCB、布线并重开核验。
+4. 检查 summary.json 中的料号、网表、DRC 和飞线。失败时查看 receipts；超时且执行状态未知时先核实会话，禁止自动重发。详见 [分压器说明](../../../docs/divider-design.md)。
+
+## 现有工程换料
 
 1. 读取 references/workflow.md，确认目标工程、图页、PCB、位号和批准的电气约束。先查询本机 CLI 版本与 API。用 scripts/inspect_project.py 在副本中获取图页和 PCB 标识。
 2. 在独立目录复制完整工程。只操作本次创建的 CLI 无头会话。确认路径、旧料号、目标库器件及封装。

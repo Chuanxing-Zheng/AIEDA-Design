@@ -1,0 +1,8 @@
+{
+  "vin_min": 4.95,
+  "vin_max": 5.05,
+  "target_v": 3.2,
+  "max_error_pct": 3,
+  "load_ohm": 100000,
+  "power_fraction": 0.5
+}

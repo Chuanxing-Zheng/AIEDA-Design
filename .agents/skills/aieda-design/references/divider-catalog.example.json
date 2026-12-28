@@ -1,0 +1,22 @@
+[
+  {
+    "part": "C23186",
+    "specs": {
+      "Value": "5.1kΩ",
+      "Tolerance": "±1%",
+      "Power(Watts)": "100mW",
+      "Voltage-Supply(Max)": "75V",
+      "Supplier Footprint": "0603"
+    }
+  },
+  {
+    "part": "C25804",
+    "specs": {
+      "Value": "10kΩ",
+      "Tolerance": "±1%",
+      "Power(Watts)": "100mW",
+      "Voltage-Supply(Max)": "75V",
+      "Supplier Footprint": "0603"
+    }
+  }
+]

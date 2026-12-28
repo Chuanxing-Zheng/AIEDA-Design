@@ -1,0 +1,32 @@
+# 参数化直流分压器
+
+此入口从规格选择两只 0603 电阻，并用嘉立创 EDA 专业版生成原理图和 PCB。已用 EDA 4.1.128 实测。支持固定电阻负载或开路，拓扑固定为 VIN → R1 → MID → R2 → GND，负载接在 MID 与 GND 之间。负载是计算条件，当前工程不包含外接负载器件。
+
+## 准备输入
+
+复制 Skill 的 `references/divider-spec.example.json` 和 `references/divider-catalog.example.json`。规格中的 `vin_min`、`vin_max`、`target_v` 单位为 V，`load_ohm` 单位为 Ω，开路填写 `null`。`max_error_pct` 是相对目标电压的最大允许百分比，`power_fraction` 是额定功率允许使用的比例，例如 0.5 表示 50%。
+
+目录只能填写设计者批准的 0603 电阻，料号须唯一。每项必须提供 `Value`、`Tolerance`、`Power(Watts)`、`Voltage-Supply(Max)` 和 `Supplier Footprint`，格式参照示例。原生执行会按字符串核对 EDA 库中的这些属性。库信息缺失或变化时会停止，需重新确认规格。
+
+## 运行
+
+在仓库根目录执行，输出目录须尚不存在。先安装 Python 3.10+，连接已启动的嘉立创 EDA 专业版，并用 CLI 的 `doctor` 检查连接。
+
+```powershell
+$s = '.agents/skills/aieda-design'
+$cli = 'C:/path/to/lceda-pro.exe'
+$spec = "$s/references/divider-spec.example.json"
+$catalog = "$s/references/divider-catalog.example.json"
+python -B "$s/scripts/divider/plan.py" --spec $spec --catalog $catalog
+python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $catalog --out divider-run
+```
+
+第一条命令仅计算，不调用 EDA。第二条命令创建独立工程，核对器件并完成布局布线。成功时打开 `divider-run/DividerDemo/DividerDemo.eprj3`，查看 `plan.json`、`summary.json` 和 `receipts/`。无可行组合时不会创建工程。若 CLI 超时且状态未知，先查 `receipts/session-uncertain.json` 和 EDA 会话，核实后再决定是否重跑。原生设计入口目前不导出制造文件。
+
+## 计算与验收
+
+令下臂与负载的并联值为 `Rb`，开路时 `Rb = R2`。输出为 `Vout = Vin × Rb / (R1 + Rb)`。最小输出取最低输入、R1 上限和 R2 下限，最大输出取最高输入、R1 下限和 R2 上限。脚本按独立容差计算，并以保守功耗与电压上界检查降额和耐压。合格组合按最坏误差、功耗和料号排序。
+
+示例输入为 4.95–5.05 V，目标 3.2 V，负载 100 kΩ。选中 R1 为 C23186（5.1 kΩ），R2 为 C25804（10 kΩ）。标称输出 3.2031 V，最坏范围 3.1492–3.2572 V，最大相对误差 1.7889%。原理图与 PCB 重开后料号一致，网表核验通过，DRC 和飞线均为 0。详见[脱敏报告](divider-design-report.json)。
+
+计算假设理想电压源、固定电阻负载和直流稳态。温漂、源阻抗、负载变化、瞬态、器件额定值随温度变化和实物性能需另行验证。零 DRC 不代表量产放行。

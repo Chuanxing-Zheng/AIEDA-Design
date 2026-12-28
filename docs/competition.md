@@ -4,6 +4,7 @@
 
 | 目标 | 运行或检查方法 | 通过条件 | 证据 |
 |---|---|---|---|
+| 按规格生成分压器 | 执行[参数化设计](divider-design.md) | 电气约束通过，原理图与 PCB 料号和网表一致，DRC 与飞线为 0 | [设计摘要](divider-design-report.json) |
 | 指定电阻同封装换料 | 按 [原生演示](native-demo.md) 运行 | R1 换料，R2 保持，保存重开后网络一致 | [原生摘要](native-report.json) |
 | 制造文件一致 | 核对同版 BOM 与贴装表 | 检查通过，退出码 0 | [离线报告](demo-report.json) |
 | 拒绝旧 BOM | 混用旧 BOM 与新贴装表 | 检出差异，退出码 1 | [离线报告](demo-report.json) |
@@ -28,7 +29,7 @@ python -B tests/test_offline.py BomTests.test_wrong_footprint_is_rejected
 
 ## 展示目标
 
-展示 Codex 如何调用嘉立创 EDA 专业版，把指定电阻的换料操作落实到独立工程，并留下可核验的结果。当前 Skill 聚焦单个位号的同封装电阻替换。可直接观看[完整演示](competition-demo.mp4)，查看[视频说明](video-script.md)。
+展示 Codex 如何调用嘉立创 EDA 专业版，按规格生成双电阻分压器，并在独立工程中完成指定电阻换料。两条流程均保留可核验结果。[完整演示](competition-demo.mp4)展示换料流程，参数化设计可按[设计说明](divider-design.md)复现。视频制作方法见[视频说明](video-script.md)。
 
 ## 建议演示顺序
 

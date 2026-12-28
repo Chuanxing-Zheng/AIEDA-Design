@@ -1,0 +1,70 @@
+{
+  "plan": {
+    "top": {
+      "part": "C23186",
+      "specs": {
+        "Value": "5.1kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Supplier Footprint": "0603"
+      },
+      "resistance": 5100.0,
+      "tolerance": 0.01,
+      "power": 0.1,
+      "voltage": 75.0
+    },
+    "bottom": {
+      "part": "C25804",
+      "specs": {
+        "Value": "10kΩ",
+        "Tolerance": "±1%",
+        "Power(Watts)": "100mW",
+        "Voltage-Supply(Max)": "75V",
+        "Supplier Footprint": "0603"
+      },
+      "resistance": 10000.0,
+      "tolerance": 0.01,
+      "power": 0.1,
+      "voltage": 75.0
+    },
+    "nominal_v": 3.2030749519538757,
+    "output_min_v": 3.149229523212241,
+    "output_max_v": 3.2572428711531023,
+    "worst_error_pct": 1.788839723534441,
+    "power_upper_w": [
+      0.0006647790459335795,
+      0.0010716799112805763
+    ],
+    "voltage_upper_v": [
+      1.9007704767877587,
+      3.2572428711531023
+    ],
+    "assumptions": "理想电压源，固定电阻负载，独立电阻容差，直流稳态"
+  },
+  "netlist_verified": true,
+  "drc": 0,
+  "rats": 0,
+  "reopened_parts": {
+    "schematic": [
+      {
+        "ref": "R1",
+        "part": "C23186"
+      },
+      {
+        "ref": "R2",
+        "part": "C25804"
+      }
+    ],
+    "pcb": [
+      {
+        "ref": "R1",
+        "part": "C23186"
+      },
+      {
+        "ref": "R2",
+        "part": "C25804"
+      }
+    ]
+  }
+}
