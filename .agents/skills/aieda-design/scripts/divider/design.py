@@ -16,6 +16,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     for key in ('cli', 'spec', 'catalog', 'out'):
         ap.add_argument('--'+key, required=True)
+    ap.add_argument('--manufacturing', action='store_true', help='导出并核对 Gerber、BOM 和贴装表')
     a = ap.parse_args()
     spec = json.loads(Path(a.spec).read_text(encoding='utf8'))
     catalog = json.loads(Path(a.catalog).read_text(encoding='utf8'))
@@ -52,7 +53,12 @@ def main():
         subprocess.run([sys.executable, '-B', str(HERE/'build_blank.py'), str(out)], check=True)
         project = out/'DividerDemo/DividerDemo.eprj3'
         result = {}
-        for stage in ('place_configured', 'move', 'wire', 'board', 'sync', 'layout', 'route', 'verify', 'verify_parts'):
+        stages = ['place_configured', 'move', 'wire', 'board', 'sync', 'layout', 'route', 'verify', 'verify_parts']
+        export_dir = project.parent/'manufacturing/aieda-divider'
+        if a.manufacturing:
+            export_dir.mkdir(parents=True, exist_ok=False)
+            stages.append('export')
+        for stage in stages:
             opened = call(stage+'-open', 'open', '--path', project, '--headless', 'true')
             if Path(opened['path']).resolve() != project:
                 raise RuntimeError('会话路径不匹配')
@@ -74,6 +80,13 @@ def main():
                 bound.write_text(code.read_text(encoding='utf8').replace(
                     'DESIGN_CONFIG', json.dumps(selected, ensure_ascii=True), 1), encoding='utf8')
                 code = bound
+            elif stage == 'export':
+                bound = logs/'export.js'
+                config = dict(top=selected['top']['part'], bottom=selected['bottom']['part'],
+                              directory=export_dir.as_posix())
+                bound.write_text(code.read_text(encoding='utf8').replace(
+                    'EXPORT_CONFIG', json.dumps(config, ensure_ascii=True), 1), encoding='utf8')
+                code = bound
             result[stage] = call(stage+'-invoke', 'invoke', '--session', session, '--ext-uuid', 'eda',
                                  '--code-file', code, '--timeout', '180000')
             call(stage+'-close', 'session', 'close', '--session', session, '--destroy', 'true')
@@ -81,6 +94,15 @@ def main():
         summary = {'plan': selected, 'netlist_verified': result['verify']['netlistVerified'],
                    'drc': result['verify']['drc'], 'rats': result['verify']['rats'],
                    'reopened_parts': result['verify_parts']}
+        if a.manufacturing:
+            checked = subprocess.run([sys.executable, '-B', str(HERE/'check_export.py'),
+                                      '--directory', str(export_dir), '--top', selected['top']['part'],
+                                      '--bottom', selected['bottom']['part']], capture_output=True,
+                                     encoding='utf8', errors='replace')
+            (logs/'export-check.json').write_text(checked.stdout, encoding='utf8')
+            if checked.returncode:
+                raise RuntimeError('制造文件核对失败：' + checked.stdout + checked.stderr)
+            summary['manufacturing'] = json.loads(checked.stdout)
         (out/'summary.json').write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding='utf8')
         print('原生分压器已生成', out)
     finally:

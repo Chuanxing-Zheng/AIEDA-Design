@@ -4,7 +4,7 @@ Codex Agent Skill 调用嘉立创 EDA 专业版 CLI，按直流规格生成双�
 
 分压器设计从输入电压、目标电压、负载与降额约束中选择已批准的 0603 电阻，生成并核验原生工程。现有工程换料支持单个位号的同封装电阻，输出独立工程、操作回执、Gerber、BOM 和贴装表。
 
-**参数化设计**　[运行说明与计算方法](docs/divider-design.md) · [实测摘要](docs/divider-design-report.json)。新建分压器的示例已在 EDA 4.1.128 上通过网表、DRC 和飞线检查。
+**参数化设计**　[运行说明与计算方法](docs/divider-design.md) · [实测摘要](docs/divider-design-report.json)。新建分压器的示例已在 EDA 4.1.128 上通过网表、DRC、飞线和制造文件一致性检查。添加 `--manufacturing` 可导出 Gerber、BOM 和贴装表。
 
 **原生演示**　[从零构建分压器并验证换料](docs/native-demo.md)已在 EDA 4.1.128 上复跑通过，包含原理图、PCB、重开检查和制造文件核对。
 

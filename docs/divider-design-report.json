@@ -66,5 +66,13 @@
         "part": "C25804"
       }
     ]
+  },
+  "manufacturing": {
+    "pass": true,
+    "errors": [],
+    "designators": [
+      "R1",
+      "R2"
+    ]
   }
 }

@@ -21,12 +21,21 @@ python -B "$s/scripts/divider/plan.py" --spec $spec --catalog $catalog
 python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $catalog --out divider-run
 ```
 
-第一条命令仅计算，不调用 EDA。第二条命令创建独立工程，核对器件并完成布局布线。成功时打开 `divider-run/DividerDemo/DividerDemo.eprj3`，查看 `plan.json`、`summary.json` 和 `receipts/`。无可行组合时不会创建工程。若 CLI 超时且状态未知，先查 `receipts/session-uncertain.json` 和 EDA 会话，核实后再决定是否重跑。原生设计入口目前不导出制造文件。
+第一条命令仅计算，不调用 EDA。第二条命令创建独立工程，核对器件并完成布局布线。成功时打开 `divider-run/DividerDemo/DividerDemo.eprj3`，查看 `plan.json`、`summary.json` 和 `receipts/`。无可行组合时不会创建工程。若 CLI 超时且状态未知，先查 `receipts/session-uncertain.json` 和 EDA 会话，核实后再决定是否重跑。
+
+需要制造文件时，在设计命令末尾添加 `--manufacturing`，并使用新的输出目录。需先执行 `python -m pip install -r requirements.txt`。导出位于 `DividerDemo/manufacturing/aieda-divider/`，包含 Gerber、BOM 和毫米单位贴装表。脚本重开核对网表、料号、DRC 和飞线，再检查两张表的位号、料号、封装及 Gerber 压缩包的铜层和板框。结果保存在 `summary.json` 与 `receipts/export-check.json`。
+
+```powershell
+python -m pip install -r requirements.txt
+python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $catalog --out divider-manufacturing-run --manufacturing
+```
 
 ## 计算与验收
 
 令下臂与负载的并联值为 `Rb`，开路时 `Rb = R2`。输出为 `Vout = Vin × Rb / (R1 + Rb)`。最小输出取最低输入、R1 上限和 R2 下限，最大输出取最高输入、R1 下限和 R2 上限。脚本按独立容差计算，并以保守功耗与电压上界检查降额和耐压。合格组合按最坏误差、功耗和料号排序。
 
 示例输入为 4.95–5.05 V，目标 3.2 V，负载 100 kΩ。选中 R1 为 C23186（5.1 kΩ），R2 为 C25804（10 kΩ）。标称输出 3.2031 V，最坏范围 3.1492–3.2572 V，最大相对误差 1.7889%。原理图与 PCB 重开后料号一致，网表核验通过，DRC 和飞线均为 0。详见[脱敏报告](divider-design-report.json)。
+
+已在 EDA 4.1.128 上验证制造导出，BOM 和贴装表均包含预期的两个位号及料号，Gerber 压缩包检查通过。板上仅有两只电阻，外部电源、地和负载连接方式仍需按实际应用设计。导出文件须经人工核对后才能用于制造。
 
 计算假设理想电压源、固定电阻负载和直流稳态。温漂、源阻抗、负载变化、瞬态、器件额定值随温度变化和实物性能需另行验证。零 DRC 不代表量产放行。
