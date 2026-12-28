@@ -6,6 +6,8 @@ Codex Agent Skill 调用嘉立创 EDA 专业版 CLI，在完整工程的独立�
 
 **原生演示**　[从零构建分压器并验证换料](docs/native-demo.md)已在 EDA 4.1.128 上复跑通过，包含原理图、PCB、重开检查和制造文件核对。
 
+[查看本次原生验证证据](docs/native-evidence/README.md)及[证据回放](docs/native-evidence/replay.mp4)。
+
 ## 环境
 
 - Windows，嘉立创 EDA 专业版桌面客户端和 CLI。实际验证版本为 4.1.128，其他版本须核对本机 API。

@@ -1,0 +1,83 @@
+{
+  "revision": {
+    "ref": "R1",
+    "old": "C23186",
+    "newPart": "C144111",
+    "saved": true,
+    "imported": true,
+    "pcbSaved": true,
+    "geometryUnchanged": true,
+    "networksUnchanged": true,
+    "drc": 0,
+    "rats": 0
+  },
+  "reopened": {
+    "sch": [
+      {
+        "ref": "R1",
+        "part": "C144111"
+      },
+      {
+        "ref": "R2",
+        "part": "C23186"
+      }
+    ],
+    "components": [
+      {
+        "ref": "R2",
+        "part": "C23186",
+        "x": 550,
+        "y": 400,
+        "rotation": 0,
+        "pins": [
+          {
+            "x": 579.7,
+            "y": 400,
+            "net": "GND",
+            "pad": "2"
+          },
+          {
+            "x": 520.3,
+            "y": 400,
+            "net": "MID",
+            "pad": "1"
+          }
+        ]
+      },
+      {
+        "ref": "R1",
+        "part": "C144111",
+        "x": 400,
+        "y": 400,
+        "rotation": 0,
+        "pins": [
+          {
+            "x": 429.7,
+            "y": 400,
+            "net": "MID",
+            "pad": "2"
+          },
+          {
+            "x": 370.3,
+            "y": 400,
+            "net": "VIN",
+            "pad": "1"
+          }
+        ]
+      }
+    ],
+    "lines": [
+      {
+        "net": "MID",
+        "x1": 429.7,
+        "y1": 400,
+        "x2": 520.3,
+        "y2": 400,
+        "width": 8
+      }
+    ],
+    "drc": 0,
+    "rats": 0,
+    "reopened": true
+  }
+}
