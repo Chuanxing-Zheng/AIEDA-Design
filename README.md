@@ -6,7 +6,7 @@ Codex Agent Skill 调用嘉立创 EDA 专业版 CLI，在完整工程的独立�
 
 **原生演示**　[从零构建分压器并验证换料](docs/native-demo.md)已在 EDA 4.1.128 上复跑通过，包含原理图、PCB、重开检查和制造文件核对。
 
-[查看本次原生验证证据](docs/native-evidence/README.md)及[证据回放](docs/native-evidence/replay.mp4)。
+[查看本次原生验证证据](docs/native-evidence/README.md)、[编辑器实录](docs/native-evidence/editor-recording.mp4)和[比赛完整演示](docs/competition-demo.mp4)。
 
 ## 环境
 
@@ -101,5 +101,7 @@ python -B tests/compare.py --cli $cli --project $src --config config.local.json 
 ## 嘉立创 EDA AI 生态热身赛
 
 #嘉立创EDA AI生态热身赛
+
+完整演示约 105 秒，包含真实编辑器画面、操作回执和合成数据拒绝案例。视频使用中文字幕，无旁白。生成方法见 [演示视频说明](docs/video-script.md)。
 
 目标、验收方法和三个独立运行案例见 [比赛目标验收表](docs/competition.md)。录制时可使用 [演示脚本](docs/video-script.md)。

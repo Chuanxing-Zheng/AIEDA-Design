@@ -28,7 +28,7 @@ python -B tests/test_offline.py BomTests.test_wrong_footprint_is_rejected
 
 ## 展示目标
 
-展示 Codex 如何调用嘉立创 EDA 专业版，把指定电阻的换料操作落实到独立工程，并留下可核验的结果。当前 Skill 聚焦单个位号的同封装电阻替换。
+展示 Codex 如何调用嘉立创 EDA 专业版，把指定电阻的换料操作落实到独立工程，并留下可核验的结果。当前 Skill 聚焦单个位号的同封装电阻替换。可直接观看[完整演示](competition-demo.mp4)，查看[视频说明](video-script.md)。
 
 ## 建议演示顺序
 
@@ -40,4 +40,4 @@ python -B tests/test_offline.py BomTests.test_wrong_footprint_is_rejected
 
 ## 提交前核查
 
-按照[赛事活动页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)核对报名资格、提交入口、视频要求、授权和必填材料。README 与视频简介保留话题 `#嘉立创EDA AI生态热身赛`。仓库提供复现代码与验证记录。原生器件库和工程文件的公开许可需单独确认。当前演示未覆盖任意电路自动设计、实物性能或量产放行。
+按照[赛事活动页](https://oshwhub.com/activities/ai-hardware-tool-ecosystem)核对报名资格、提交入口、视频要求、授权和必填材料。README 与视频简介保留话题 `#嘉立创EDA AI生态热身赛`。另行参加[全民传播活动](https://oshwhub.com/activities/ai-hardware-tool-ecosystem/share)时，核对公开发布、活动链接和不少于 60 秒等要求。仓库提供复现代码与验证记录。原生器件库和工程文件的公开许可需单独确认。当前演示未覆盖任意电路自动设计、实物性能或量产放行。
