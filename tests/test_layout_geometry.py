@@ -32,12 +32,16 @@ def fixture(angle=0, r2x=700, pitch=100, body=True, plated=True, hole=39.37):
                    'hole':{'holeType':'ROUND','width':hole,'height':hole},
                    'defaultPad':{'padType':'RECT' if n==1 else 'ELLIPSE',
                                  'width':70.866,'height':70.866}},str(n))
+    add('DOCHEAD',{'docType':'DEVICE','uuid':'device-j'})
+    add('META',{'attributes':{'Supplier Part':'C56435377'}},'META')
     add('DOCHEAD',{'docType':'PCB','uuid':'b'})
     add('POLY',{'layerId':11,'path':rect(0,0,1000,800)},'outline')
     for ref,fp,x,y in [('J1','j',500,600),('R1','r',300,200),('R2','r',r2x,200)]:
         add('COMPONENT',{'layerId':1,'angle':angle,'x':x,'y':y},ref)
         for key,val in [('Designator',ref),('Footprint',fp)]:
             add('ATTR',{'parentId':ref,'key':key,'value':val},ref+key)
+        if ref == 'J1':
+            add('ATTR',{'parentId':ref,'key':'Device','value':'device-j'},'J1Device')
     return '\n'.join(lines)
 
 

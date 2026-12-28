@@ -1,0 +1,34 @@
+{
+  "scope": "J1 project footprint and native manufacturing export",
+  "part": "C56435377",
+  "drawing_source": "https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html",
+  "before_hole_mm": 1.0,
+  "after_hole_mm": 1.02,
+  "nominal_min_annulus_mm": 0.39,
+  "netlist_verified": true,
+  "drc": 0,
+  "rats": 0,
+  "manufacturing": {
+    "pass": true,
+    "errors": [],
+    "designators": [
+      "J1",
+      "R1",
+      "R2"
+    ],
+    "plated_drill_holes": 3,
+    "plated_drill_sizes_mm": [
+      1.02
+    ]
+  },
+  "mechanical_courtyard_verified": false,
+  "mechanical_review_required": true,
+  "open_items": [
+    "Confirm finished hole tolerance, mating direction and assembly clearance."
+  ],
+  "limitations": [
+    "Finished hole tolerance and physical fit require confirmation.",
+    "Library resynchronization may replace the project footprint.",
+    "No physical assembly or production release was verified."
+  ]
+}

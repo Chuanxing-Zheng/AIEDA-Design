@@ -18,7 +18,10 @@ def main():
         ap.add_argument('--'+key, required=True)
     ap.add_argument('--manufacturing', action='store_true', help='导出并核对 Gerber、BOM 和贴装表')
     ap.add_argument('--header', action='store_true', help='增加已核实的 2.54 mm 三针接口 J1')
+    ap.add_argument('--recommended-hole', action='store_true', help='在生成的工程中将 J1 圆孔修订为图示 1.02 mm')
     a = ap.parse_args()
+    if a.recommended_hole and not a.header:
+        ap.error('--recommended-hole 需要 --header')
     spec = json.loads(Path(a.spec).read_text(encoding='utf8'))
     catalog = json.loads(Path(a.catalog).read_text(encoding='utf8'))
     selected = plan(spec, catalog)
@@ -105,10 +108,20 @@ def main():
                                  '--code-file', code, '--timeout', '180000')
             call(stage+'-close', 'session', 'close', '--session', session, '--destroy', 'true')
             session = None
+            if a.recommended_hole and stage == 'route_header':
+                pcb = project.parent/'pcb/DividerPCB.epcb2'
+                patched = subprocess.run([sys.executable, '-B', str(HERE/'patch_j1_holes.py'),
+                    '--pcb', str(pcb), '--backup', str(logs/'before-j1-hole.epcb2')],
+                    capture_output=True, encoding='utf8', errors='replace')
+                (logs/'j1-hole-patch.json').write_text(patched.stdout, encoding='utf8')
+                if patched.returncode:
+                    raise RuntimeError('J1 孔径修订失败：' + patched.stderr)
             if a.header and stage == 'layout_header':
                 geometry_check('placement-shape-check')
             if a.header and stage == 'verify_header':
                 geometry = geometry_check('final-shape-check')
+                if a.recommended_hole and not geometry['components']['J1']['mechanical_review']['holes_match_recommendation']:
+                    raise RuntimeError('J1 推荐孔径未在保存后保留')
         verified = result['verify_header'] if a.header else result['verify']
         summary = {'plan': selected, 'netlist_verified': verified['netlistVerified'],
                    'drc': verified['drc'], 'rats': verified['rats'],
@@ -117,12 +130,15 @@ def main():
             summary['interface'] = {'part': 'C56435377', 'pins': {'1': 'VIN', '2': 'MID', '3': 'GND'},
                                     'geometry_check': 'embedded component shape; mechanical review pending'}
             summary['layout_geometry'] = geometry
+            summary['recommended_hole_applied'] = a.recommended_hole
         if a.manufacturing:
             command = [sys.executable, '-B', str(HERE/'check_export.py'),
                                       '--directory', str(export_dir), '--top', selected['top']['part'],
                                       '--bottom', selected['bottom']['part']]
             if a.header:
                 command += ['--header', 'C56435377']
+            if a.recommended_hole:
+                command += ['--header-hole-mm', '1.02']
             checked = subprocess.run(command, capture_output=True, encoding='utf8', errors='replace')
             (logs/'export-check.json').write_text(checked.stdout, encoding='utf8')
             if checked.returncode:

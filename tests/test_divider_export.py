@@ -56,3 +56,15 @@ class DividerExportTests(unittest.TestCase):
         result = module.validate(self.root,'C1','C2','C3')
         self.assertTrue(result['pass'], result)
         self.assertEqual(result['plated_drill_holes'], 3)
+
+    def test_header_drill_diameter(self):
+        self.sheet('divider-BOM.xlsx', [['Designator','Supplier Part','Manufacturer Part','Footprint'],
+            ['R1','C1','M1','R0603'], ['R2','C2','M2','R0603'], ['J1','C3','M3','HDR']])
+        self.sheet('divider-PickPlace.xlsx', [['Designator','Device','Footprint'],
+            ['R1','M1_C1','R0603'], ['R2','M2_C2','R0603'], ['J1','M3_C3','HDR']])
+        with zipfile.ZipFile(self.root/'divider-Gerber.zip','a') as z:
+            z.writestr('Drill_PTH_Through.DRL',
+                       'M48\nMETRIC,LZ\nT01C1.02000\n%\nT01\nX1Y2\nX3Y2\nX5Y2\nM30')
+        self.assertTrue(module.validate(self.root,'C1','C2','C3',1.02)['pass'])
+        self.assertIn('plated drill diameter mismatch',
+                      module.validate(self.root,'C1','C2','C3',1.0)['errors'])

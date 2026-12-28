@@ -26,6 +26,14 @@ python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $cata
 
 本次原生运行的布线前和保存后检查均通过，DRC 和飞线均为 0。制造导出核对通过，机械放行仍待确认。见[机械复核报告](divider-mechanical-report.json)。
 
+如需在新生成的工程中采用图示推荐孔径，在命令中同时指定 `--header --recommended-hole --manufacturing`。
+
+```powershell
+python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $catalog --out divider-hole-run --header --recommended-hole --manufacturing
+```
+
+此选项在布线后关闭本次会话，核对 J1 料号及独占封装，将工程副本内嵌的三个圆孔改为 1.02 mm，并在 receipts 中保留修改前的 PCB。随后用 EDA 重开检查网表、DRC、飞线和保存后的孔径。制造检查还会核对镀铜钻孔文件中的实际刀具直径与三个孔位记录。原库器件保持不变，重新同步库封装可能恢复原孔径，须重新检查。成品孔公差、配合方向和装配空间仍待确认。
+
 ```powershell
 python -B "$s/scripts/divider/check_layout_geometry.py" --pcb divider-header-run/DividerDemo/pcb/DividerPCB.epcb2
 ```
@@ -69,3 +77,5 @@ python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $cata
 已在 EDA 4.1.128 上验证制造导出，BOM 和贴装表均包含预期位号及料号，Gerber 压缩包检查通过。默认版本板上仅有两只电阻，外部连接方式需按实际应用设计。导出文件须经人工核对后才能用于制造。
 
 计算假设理想电压源、固定电阻负载和直流稳态。温漂、源阻抗、负载变化、瞬态、器件额定值随温度变化和实物性能需另行验证。零 DRC 不代表量产放行。
+
+带连接器的工程可使用 `--header --recommended-hole --manufacturing`，将 J1 的工程封装孔径修订为图纸推荐的 1.02 mm。原生重开和镀通孔钻孔文件均已核对，见[孔径验收报告](divider-hole-report.json)。成品孔公差、插接方向和装配空间仍需实物确认。重新同步库封装可能覆盖工程内修改。
