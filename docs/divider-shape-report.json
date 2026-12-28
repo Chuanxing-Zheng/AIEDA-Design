@@ -1,0 +1,94 @@
+{
+  "eda_version": "4.1.128",
+  "before_routing": {
+    "pass": true,
+    "errors": [],
+    "source": "embedded component shape layer 48",
+    "components": {
+      "J1": {
+        "size_mm": [
+          8.02,
+          2.5
+        ],
+        "edge_mm": 1.29,
+        "pitch_mm": [
+          2.54,
+          2.54
+        ]
+      },
+      "R1": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      },
+      "R2": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      }
+    },
+    "gaps_mm": {
+      "J1-R1": 2.668,
+      "J1-R2": 2.668,
+      "R1-R2": 3.48
+    },
+    "mechanical_courtyard_verified": false
+  },
+  "after_save": {
+    "pass": true,
+    "errors": [],
+    "source": "embedded component shape layer 48",
+    "components": {
+      "J1": {
+        "size_mm": [
+          8.02,
+          2.5
+        ],
+        "edge_mm": 1.29,
+        "pitch_mm": [
+          2.54,
+          2.54
+        ]
+      },
+      "R1": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      },
+      "R2": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      }
+    },
+    "gaps_mm": {
+      "J1-R1": 2.668,
+      "J1-R2": 2.668,
+      "R1-R2": 3.48
+    },
+    "mechanical_courtyard_verified": false
+  },
+  "netlist_verified": true,
+  "drc": 0,
+  "rats": 0,
+  "manufacturing": {
+    "pass": true,
+    "errors": [],
+    "designators": [
+      "J1",
+      "R1",
+      "R2"
+    ],
+    "plated_drill_holes": 3
+  },
+  "source": "https://www.lcsc.com/product-detail/C56435377.html",
+  "datasheet_status": "Library link could not be opened; manufacturer drawing and courtyard unverified."
+}

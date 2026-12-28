@@ -10,7 +10,17 @@ python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $cata
 
 此模式核对 J1 的库属性、原理图和 PCB 的逐引脚网络，并检查制造文件中的镀铜钻孔。排针是通孔器件，贴装表中的记录用于核对，装配工艺须自行确认。负载仍接在 MID 与 GND 之间，按规格作为板外计算条件。
 
-示例在 EDA 4.1.128 上验证通过，J1、R1、R2 均出现在 BOM 和贴装表中。Gerber 含 3 个 1 mm 镀铜孔。布局采用基于焊盘位置的估算包络筛查，实际器件本体、封装 courtyard、针脚尺寸和装配方向仍需对照厂家图纸检查。详见[脱敏报告](divider-header-report.json)。
+示例在 EDA 4.1.128 上验证通过，J1、R1、R2 均出现在 BOM 和贴装表中。Gerber 含 3 个 1 mm 镀铜孔。详见[脱敏报告](divider-header-report.json)。
+
+### 库外形检查
+
+带接口模式在布线前和最终保存后读取工程内嵌封装的 Component Shape 层，检查矩形外形之间及其到板边的距离。J1 库外形为 8.02 × 2.50 mm，距 R1、R2 各 2.668 mm，距板边 1.290 mm。J1 焊盘间距为 2.54 mm，1 号焊盘为方形。结果写入 `receipts/placement-shape-check.json` 和 `receipts/final-shape-check.json`。
+
+检查器仅支持本生成器的顶层、零旋转、矩形外形与矩形板框。缺少外形或遇到不支持的几何时会停止。库外形不能代替厂家本体尺寸或 courtyard。厂家尺寸图、插拔空间和实物方向仍需人工核对。[LCSC 料号页](https://www.lcsc.com/product-detail/C56435377.html)列出通孔及 2.54 mm 间距，库内提供的[尺寸资料入口](https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html)本次未能打开。
+
+```powershell
+python -B "$s/scripts/divider/check_layout_geometry.py" --pcb divider-header-run/DividerDemo/pcb/DividerPCB.epcb2
+```
 
 此入口从规格选择两只 0603 电阻，并用嘉立创 EDA 专业版生成原理图和 PCB。已用 EDA 4.1.128 实测。支持固定电阻负载或开路，拓扑固定为 VIN → R1 → MID → R2 → GND，负载接在 MID 与 GND 之间。负载是计算条件，工程不包含外接负载器件。添加 `--header` 可增加三针接口。
 

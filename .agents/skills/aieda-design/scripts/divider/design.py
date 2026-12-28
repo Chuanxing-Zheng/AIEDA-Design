@@ -60,6 +60,15 @@ def main():
         else:
             stages += ['board', 'sync', 'layout', 'route', 'verify', 'verify_parts']
         export_dir = project.parent/'manufacturing/aieda-divider'
+        def geometry_check(label):
+            pcb = project.parent/'pcb/DividerPCB.epcb2'
+            checked = subprocess.run([sys.executable, '-B', str(HERE/'check_layout_geometry.py'),
+                '--pcb', str(pcb)], capture_output=True, encoding='utf8', errors='replace')
+            (logs/(label+'.json')).write_text(checked.stdout, encoding='utf8')
+            if checked.returncode:
+                raise RuntimeError('库外形检查失败：' + checked.stdout + checked.stderr)
+            return json.loads(checked.stdout)
+
         if a.manufacturing:
             export_dir.mkdir(parents=True, exist_ok=False)
             stages.append('export')
@@ -96,13 +105,18 @@ def main():
                                  '--code-file', code, '--timeout', '180000')
             call(stage+'-close', 'session', 'close', '--session', session, '--destroy', 'true')
             session = None
+            if a.header and stage == 'layout_header':
+                geometry_check('placement-shape-check')
+            if a.header and stage == 'verify_header':
+                geometry = geometry_check('final-shape-check')
         verified = result['verify_header'] if a.header else result['verify']
         summary = {'plan': selected, 'netlist_verified': verified['netlistVerified'],
                    'drc': verified['drc'], 'rats': verified['rats'],
                    'reopened_parts': verified['parts'] if a.header else result['verify_parts']}
         if a.header:
             summary['interface'] = {'part': 'C56435377', 'pins': {'1': 'VIN', '2': 'MID', '3': 'GND'},
-                                    'geometry_check': 'pad-based estimated envelopes; mechanical review pending'}
+                                    'geometry_check': 'embedded component shape; mechanical review pending'}
+            summary['layout_geometry'] = geometry
         if a.manufacturing:
             command = [sys.executable, '-B', str(HERE/'check_export.py'),
                                       '--directory', str(export_dir), '--top', selected['top']['part'],
