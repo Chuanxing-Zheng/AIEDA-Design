@@ -31,7 +31,7 @@ CLI 需连接桌面编辑器且版本匹配。CLI 的 `doc api` 可查询当前�
 
 ## 安装 Skill
 
-将 `.agents/skills/aieda-design` 复制到目标 Codex 项目的 `.agents/skills/` 下，重新打开项目。可以向 Codex 提出如下请求。
+建议先克隆完整仓库，按上文安装 `requirements.txt`，在仓库根目录打开 Codex。若在其他项目使用，将 `.agents/skills/aieda-design` 整目录复制到目标项目的 `.agents/skills/` 下，并执行 `python -m pip install "openpyxl>=3.1,<4"`。重新打开项目后检查 Skill 是否出现。独立复制时，仓库的演示、测试和文档仍可在原仓库查阅。可以向 Codex 提出如下请求。
 
 > 在这个嘉立创 EDA 工程的独立副本中，将指定电阻换为我确认的料号。先核对位号、封装和电气规格，再保存重开并核验制造导出。原工程保持不变。
 
