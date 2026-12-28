@@ -96,6 +96,18 @@ python -B tests/compare.py --cli $cli --project $src --config config.local.json 
 
 测试范围与本地实测见 [验收记录](docs/validation.md)。仓库不包含第三方工程或私有回执，真实集成测试需自行提供授权工程。首次发布步骤见 [发布前检查](docs/publish.md)。
 
+### 三个比赛验收案例
+
+安装依赖后，在仓库根目录逐条运行。三个命令均应返回 0，表示断言符合预期。
+
+```powershell
+python -B tests/test_offline.py BomTests.test_same_revision_and_exact_supplier_suffix
+python -B tests/test_offline.py BomTests.test_stale_bom_is_rejected
+python -B tests/test_offline.py BomTests.test_wrong_footprint_is_rejected
+```
+
+案例依次验证同版制造文件通过、旧 BOM 被拒绝、封装不一致被拒绝。拒绝案例的检查程序返回 1，测试捕获并核对该结果。三个案例使用合成表格，原生设计与换料另见 [比赛验收表](docs/competition.md)。
+
 ## 限制与安全
 
 脚本核对器件位置、旋转、封装名称与逐引脚网络，调用原生 DRC 和飞线检查。逐线几何、焊盘细节、电路仿真及实物性能须另行验证。规格字段按字符串严格匹配，缺项或不一致会拒绝操作。设计者负责确认实际电路与制造适用性。
@@ -113,3 +125,5 @@ python -B tests/compare.py --cli $cli --project $src --config config.local.json 
 完整演示约 105 秒，包含真实编辑器画面、操作回执和合成数据拒绝案例。视频使用中文字幕，无旁白。生成方法见 [演示视频说明](docs/video-script.md)。
 
 目标、验收方法和三个独立运行案例见 [比赛目标验收表](docs/competition.md)。录制时可使用 [演示脚本](docs/video-script.md)。
+
+报名介绍与模型验证范围见 [比赛项目说明](docs/submission.md)。
