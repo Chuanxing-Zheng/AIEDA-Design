@@ -1,0 +1,173 @@
+{
+  "eda_version": "4.1.128",
+  "before_routing": {
+    "pass": true,
+    "errors": [],
+    "source": "embedded component shape layer 48",
+    "components": {
+      "J1": {
+        "size_mm": [
+          8.02,
+          2.5
+        ],
+        "edge_mm": 1.29,
+        "pitch_mm": [
+          2.54,
+          2.54
+        ],
+        "mechanical_review": {
+          "drawing_source": "https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html",
+          "body_within_drawing_range": true,
+          "recommended_hole_mm": 1.02,
+          "holes_match_recommendation": false,
+          "pads": [
+            {
+              "pin": "1",
+              "hole_mm": 1.0,
+              "pad_mm": [
+                1.8,
+                1.8
+              ],
+              "min_annulus_mm": 0.4
+            },
+            {
+              "pin": "2",
+              "hole_mm": 1.0,
+              "pad_mm": [
+                1.8,
+                1.8
+              ],
+              "min_annulus_mm": 0.4
+            },
+            {
+              "pin": "3",
+              "hole_mm": 1.0,
+              "pad_mm": [
+                1.8,
+                1.8
+              ],
+              "min_annulus_mm": 0.4
+            }
+          ],
+          "review_required": true,
+          "open_items": [
+            "Library hole differs from drawing recommendation.",
+            "Confirm finished hole tolerance, mating direction and assembly clearance."
+          ]
+        }
+      },
+      "R1": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      },
+      "R2": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      }
+    },
+    "gaps_mm": {
+      "J1-R1": 2.668,
+      "J1-R2": 2.668,
+      "R1-R2": 3.48
+    },
+    "mechanical_courtyard_verified": false
+  },
+  "after_save": {
+    "pass": true,
+    "errors": [],
+    "source": "embedded component shape layer 48",
+    "components": {
+      "J1": {
+        "size_mm": [
+          8.02,
+          2.5
+        ],
+        "edge_mm": 1.29,
+        "pitch_mm": [
+          2.54,
+          2.54
+        ],
+        "mechanical_review": {
+          "drawing_source": "https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html",
+          "body_within_drawing_range": true,
+          "recommended_hole_mm": 1.02,
+          "holes_match_recommendation": false,
+          "pads": [
+            {
+              "pin": "1",
+              "hole_mm": 1.0,
+              "pad_mm": [
+                1.8,
+                1.8
+              ],
+              "min_annulus_mm": 0.4
+            },
+            {
+              "pin": "2",
+              "hole_mm": 1.0,
+              "pad_mm": [
+                1.8,
+                1.8
+              ],
+              "min_annulus_mm": 0.4
+            },
+            {
+              "pin": "3",
+              "hole_mm": 1.0,
+              "pad_mm": [
+                1.8,
+                1.8
+              ],
+              "min_annulus_mm": 0.4
+            }
+          ],
+          "review_required": true,
+          "open_items": [
+            "Library hole differs from drawing recommendation.",
+            "Confirm finished hole tolerance, mating direction and assembly clearance."
+          ]
+        }
+      },
+      "R1": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      },
+      "R2": {
+        "size_mm": [
+          1.6,
+          0.8
+        ],
+        "edge_mm": 1.632
+      }
+    },
+    "gaps_mm": {
+      "J1-R1": 2.668,
+      "J1-R2": 2.668,
+      "R1-R2": 3.48
+    },
+    "mechanical_courtyard_verified": false
+  },
+  "netlist_verified": true,
+  "drc": 0,
+  "rats": 0,
+  "manufacturing": {
+    "pass": true,
+    "errors": [],
+    "designators": [
+      "J1",
+      "R1",
+      "R2"
+    ],
+    "plated_drill_holes": 3
+  },
+  "release_status": "mechanical_review_required"
+}

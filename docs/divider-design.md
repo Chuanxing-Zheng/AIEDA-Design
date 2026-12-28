@@ -16,7 +16,15 @@ python -B "$s/scripts/divider/design.py" --cli $cli --spec $spec --catalog $cata
 
 带接口模式在布线前和最终保存后读取工程内嵌封装的 Component Shape 层，检查矩形外形之间及其到板边的距离。J1 库外形为 8.02 × 2.50 mm，距 R1、R2 各 2.668 mm，距板边 1.290 mm。J1 焊盘间距为 2.54 mm，1 号焊盘为方形。结果写入 `receipts/placement-shape-check.json` 和 `receipts/final-shape-check.json`。
 
-检查器仅支持本生成器的顶层、零旋转、矩形外形与矩形板框。缺少外形或遇到不支持的几何时会停止。库外形不能代替厂家本体尺寸或 courtyard。厂家尺寸图、插拔空间和实物方向仍需人工核对。[LCSC 料号页](https://www.lcsc.com/product-detail/C56435377.html)列出通孔及 2.54 mm 间距，库内提供的[尺寸资料入口](https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html)本次未能打开。
+检查器仅支持本生成器的顶层、零旋转、矩形外形与矩形板框。缺少外形或遇到不支持的几何时会停止。库外形不能代替厂家本体尺寸或 courtyard。
+
+### J1 尺寸图复核
+
+已通过 Edge 打开 [LCSC 所附尺寸图](https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html)，图纸版本 A。三位本体标称长 8.12 mm、宽 2.50 mm，图示公差分别为 ±0.30 mm、±0.15 mm。图示引脚截面为 0.64 × 0.40 mm，推荐 PCB 孔径为 1.02 mm。图纸记录见 Skill 的 `references/j1-mechanical.json`。
+
+库外形 8.02 × 2.50 mm 落在上述本体尺寸范围内。三个库孔均为 1.00 mm，焊盘为 1.80 × 1.80 mm，标称最小环宽为 0.40 mm。库孔比图示推荐值小 0.02 mm，检查报告将其列为待复核项。几何检查通过仅表示所检查的库几何满足脚本条件。成品孔公差、镀层、配合件方向和插拔空间仍需确认。若决定改孔，应在工程副本中更新封装并重新执行 DRC、连通和制造导出检查。
+
+本次原生运行的布线前和保存后检查均通过，DRC 和飞线均为 0。制造导出核对通过，机械放行仍待确认。见[机械复核报告](divider-mechanical-report.json)。
 
 ```powershell
 python -B "$s/scripts/divider/check_layout_geometry.py" --pcb divider-header-run/DividerDemo/pcb/DividerPCB.epcb2

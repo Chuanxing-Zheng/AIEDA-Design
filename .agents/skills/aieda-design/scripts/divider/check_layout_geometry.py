@@ -5,6 +5,40 @@ import math
 from pathlib import Path
 
 MIL_MM = 0.0254
+J1_REFERENCE = Path(__file__).resolve().parents[2]/'references/j1-mechanical.json'
+
+
+def connector_review(pads, size):
+    """Compare nominal library geometry with the identified drawing."""
+    ref = json.loads(J1_REFERENCE.read_text(encoding='utf8'))
+    measurements = []
+    for p in pads:
+        hole, pad = p.get('hole') or {}, p.get('defaultPad') or {}
+        if (not p.get('plated') or hole.get('holeType') != 'ROUND'
+                or pad.get('padType') not in ('RECT', 'ELLIPSE')
+                or p.get('specialPad') or p.get('padOffsetX') != 0
+                or p.get('padOffsetY') != 0):
+            raise ValueError('J1 unsupported or non-plated pad')
+        hw, hh = hole['width']*MIL_MM, hole['height']*MIL_MM
+        pw, ph = pad['width']*MIL_MM, pad['height']*MIL_MM
+        if abs(hw-hh) > 0.0001 or min(pw, ph) <= hw:
+            raise ValueError('J1 invalid hole or nominal annulus')
+        measurements.append({'pin': p['num'], 'hole_mm': round(hw, 4),
+            'pad_mm': [round(pw, 4), round(ph, 4)],
+            'min_annulus_mm': round((min(pw, ph)-hw)/2, 4)})
+    body_match = all(abs(a-b) <= t for a,b,t in zip(
+        size, ref['body_nominal_mm'], ref['body_tolerance_mm']))
+    hole_match = all(abs(p['hole_mm']-ref['recommended_hole_mm']) <= 0.0001
+                     for p in measurements)
+    return {'drawing_source': ref['source'], 'body_within_drawing_range': body_match,
+            'recommended_hole_mm': ref['recommended_hole_mm'],
+            'holes_match_recommendation': hole_match, 'pads': measurements,
+            'review_required': True,
+            'open_items': (['Library hole differs from drawing recommendation.']
+                           if not hole_match else []) +
+                          (['Library body differs from drawing range.']
+                           if not body_match else []) +
+                          ['Confirm finished hole tolerance, mating direction and assembly clearance.']}
 
 
 def documents(path):
@@ -102,6 +136,7 @@ def check(path):
                 if p[0]['defaultPad']['padType'] != 'RECT':
                     errors.append('J1 pin 1 pad marker')
                 details[ref]['pitch_mm'] = [round(d, 4) for d in pitch]
+                details[ref]['mechanical_review'] = connector_review(p, details[ref]['size_mm'])
     if set(boxes) != {'J1','R1','R2'}:
         errors.append('unexpected component set')
     gaps = {}

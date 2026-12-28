@@ -1,0 +1,16 @@
+{
+  "part": "C56435377",
+  "manufacturer": "ShenZhen Yixinying Technology Co., Ltd",
+  "mpn": "YXY-PM2.54-1X3PIN-DIP-H8.5Y",
+  "source": "https://item.szlcsc.com/datasheet/YXY-PM2.54-1X3PIN-DIP-H8.5Y/60859821.html",
+  "drawing_revision": "A",
+  "drawing_date": "2023/09/28",
+  "pitch_mm": 2.54,
+  "body_nominal_mm": [8.12, 2.50],
+  "body_tolerance_mm": [0.30, 0.15],
+  "body_height_mm": 8.50,
+  "tail_length_mm": 3.20,
+  "pin_section_mm": [0.64, 0.40],
+  "recommended_hole_mm": 1.02,
+  "note": "三位长度按图中 A=5.08、B=7.62 和 (B+0.5)±0.3 推得。推荐孔为图示值，成品孔公差与配合需另核。"
+}

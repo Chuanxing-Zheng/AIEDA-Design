@@ -14,7 +14,7 @@ def rect(x0,y0,x1,y1):
     return [x0,y0,'L',x1,y0,x1,y1,x0,y1,x0,y0]
 
 
-def fixture(angle=0, r2x=700, pitch=100, body=True):
+def fixture(angle=0, r2x=700, pitch=100, body=True, plated=True, hole=39.37):
     lines = []
     def add(kind, value, uid=None):
         h = {'type':kind}
@@ -28,7 +28,10 @@ def fixture(angle=0, r2x=700, pitch=100, body=True):
         add('POLY',{'layerId':48,'path':rect(-150,-50,150,50)},'s')
     for n,x in enumerate((-pitch,0,pitch),1):
         add('PAD',{'num':str(n),'centerX':x,'centerY':0,
-                   'defaultPad':{'padType':'RECT' if n==1 else 'ELLIPSE'}},str(n))
+                   'plated':plated,'padOffsetX':0,'padOffsetY':0,'specialPad':[],
+                   'hole':{'holeType':'ROUND','width':hole,'height':hole},
+                   'defaultPad':{'padType':'RECT' if n==1 else 'ELLIPSE',
+                                 'width':70.866,'height':70.866}},str(n))
     add('DOCHEAD',{'docType':'PCB','uuid':'b'})
     add('POLY',{'layerId':11,'path':rect(0,0,1000,800)},'outline')
     for ref,fp,x,y in [('J1','j',500,600),('R1','r',300,200),('R2','r',r2x,200)]:
@@ -50,6 +53,22 @@ class GeometryTests(unittest.TestCase):
         self.assertTrue(r['pass'],r)
         self.assertEqual(r['components']['J1']['pitch_mm'],[2.54,2.54])
         self.assertFalse(r['mechanical_courtyard_verified'])
+        review = r['components']['J1']['mechanical_review']
+        self.assertFalse(review['holes_match_recommendation'])
+        self.assertTrue(review['review_required'])
+        self.assertEqual(review['pads'][0]['min_annulus_mm'], 0.4)
+
+    def test_non_plated_and_invalid_annulus(self):
+        with self.assertRaises(ValueError):
+            self.run_fixture(plated=False)
+        with self.assertRaises(ValueError):
+            self.run_fixture(hole=80)
+
+    def test_recommended_hole_still_requires_review(self):
+        r = self.run_fixture(hole=1.02/0.0254)
+        review = r['components']['J1']['mechanical_review']
+        self.assertTrue(review['holes_match_recommendation'])
+        self.assertTrue(review['review_required'])
 
     def test_overlap(self):
         self.assertFalse(self.run_fixture(r2x=310)['pass'])
