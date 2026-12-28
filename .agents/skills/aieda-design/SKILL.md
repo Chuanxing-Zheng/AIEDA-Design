@@ -10,8 +10,9 @@ description: 用嘉立创 EDA 专业版从直流规格生成双电阻分压器�
 1. 读取 references/divider-spec.example.json 和 references/divider-catalog.example.json。确认输入电压范围、目标输出、固定负载、误差上限和功率降额。负载开路时将 load_ohm 设为 null。
 2. 只使用设计者批准且规格完整的 0603 电阻目录。先执行 scripts/divider/plan.py，检查最坏情况误差、功耗与耐压。无可行组合时报告约束并停止生成。
 3. 用 scripts/divider/design.py 指定 CLI、规格、目录和不存在的输出目录。脚本逐项核对 EDA 库规格，在新工程中摆件、连线、同步 PCB、布线并重开核验。
-4. 需要制造文件时为 design.py 添加 `--manufacturing`。脚本重开核验后导出 Gerber、BOM 和贴装表，并核对两只电阻及 Gerber 压缩包。
-5. 检查 summary.json 中的料号、网表、DRC、飞线和制造文件核对结果。失败时查看 receipts；超时且执行状态未知时先核实会话，禁止自动重发。详见 [分压器说明](../../../docs/divider-design.md)。
+4. 需要板载接口时添加 `--header`，使用固定的 C56435377 三针通孔排针。J1.1 为 VIN，J1.2 为 MID，J1.3 为 GND。此选项不支持任意连接器替换。
+5. 需要制造文件时为 design.py 添加 `--manufacturing`。脚本重开核验后导出 Gerber、BOM 和贴装表，并核对位号、料号、封装及 Gerber。带排针时同时检查镀铜钻孔记录。
+6. 检查 summary.json 中的料号、网表、DRC、飞线和制造文件核对结果。失败时查看 receipts；超时且执行状态未知时先核实会话，禁止自动重发。详见 [分压器说明](../../../docs/divider-design.md)。
 
 ## 现有工程换料
 

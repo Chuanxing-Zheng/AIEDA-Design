@@ -6,6 +6,7 @@
 |---|---|---|---|
 | 按规格生成分压器 | 执行[参数化设计](divider-design.md) | 电气约束通过，原理图与 PCB 料号和网表一致，DRC 与飞线为 0 | [设计摘要](divider-design-report.json) |
 | 导出分压器制造文件 | 为设计命令添加 `--manufacturing` | BOM 与贴装表位号、料号及封装一致，Gerber 铜层和板框存在 | [设计摘要](divider-design-report.json) |
+| 生成带接口分压器 | 添加 `--header --manufacturing` | J1 引脚网络正确，DRC 和飞线为 0，镀铜钻孔存在 | [接口摘要](divider-header-report.json) |
 | 指定电阻同封装换料 | 按 [原生演示](native-demo.md) 运行 | R1 换料，R2 保持，保存重开后网络一致 | [原生摘要](native-report.json) |
 | 制造文件一致 | 核对同版 BOM 与贴装表 | 检查通过，退出码 0 | [离线报告](demo-report.json) |
 | 拒绝旧 BOM | 混用旧 BOM 与新贴装表 | 检出差异，退出码 1 | [离线报告](demo-report.json) |

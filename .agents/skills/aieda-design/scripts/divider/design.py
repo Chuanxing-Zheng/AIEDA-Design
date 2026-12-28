@@ -17,6 +17,7 @@ def main():
     for key in ('cli', 'spec', 'catalog', 'out'):
         ap.add_argument('--'+key, required=True)
     ap.add_argument('--manufacturing', action='store_true', help='导出并核对 Gerber、BOM 和贴装表')
+    ap.add_argument('--header', action='store_true', help='增加已核实的 2.54 mm 三针接口 J1')
     a = ap.parse_args()
     spec = json.loads(Path(a.spec).read_text(encoding='utf8'))
     catalog = json.loads(Path(a.catalog).read_text(encoding='utf8'))
@@ -53,7 +54,11 @@ def main():
         subprocess.run([sys.executable, '-B', str(HERE/'build_blank.py'), str(out)], check=True)
         project = out/'DividerDemo/DividerDemo.eprj3'
         result = {}
-        stages = ['place_configured', 'move', 'wire', 'board', 'sync', 'layout', 'route', 'verify', 'verify_parts']
+        stages = ['place_configured', 'move', 'wire']
+        if a.header:
+            stages += ['header_place', 'header_wire', 'board', 'sync', 'layout_header', 'route_header', 'verify_header']
+        else:
+            stages += ['board', 'sync', 'layout', 'route', 'verify', 'verify_parts']
         export_dir = project.parent/'manufacturing/aieda-divider'
         if a.manufacturing:
             export_dir.mkdir(parents=True, exist_ok=False)
@@ -75,7 +80,7 @@ def main():
             else:
                 raise RuntimeError('工程文档未就绪或身份不匹配')
             code = HERE/(stage+'.js')
-            if stage in ('place_configured', 'verify_parts'):
+            if stage in ('place_configured', 'verify_parts', 'verify_header'):
                 bound = logs/(stage+'.js')
                 bound.write_text(code.read_text(encoding='utf8').replace(
                     'DESIGN_CONFIG', json.dumps(selected, ensure_ascii=True), 1), encoding='utf8')
@@ -83,7 +88,7 @@ def main():
             elif stage == 'export':
                 bound = logs/'export.js'
                 config = dict(top=selected['top']['part'], bottom=selected['bottom']['part'],
-                              directory=export_dir.as_posix())
+                              directory=export_dir.as_posix(), header='C56435377' if a.header else None)
                 bound.write_text(code.read_text(encoding='utf8').replace(
                     'EXPORT_CONFIG', json.dumps(config, ensure_ascii=True), 1), encoding='utf8')
                 code = bound
@@ -91,14 +96,20 @@ def main():
                                  '--code-file', code, '--timeout', '180000')
             call(stage+'-close', 'session', 'close', '--session', session, '--destroy', 'true')
             session = None
-        summary = {'plan': selected, 'netlist_verified': result['verify']['netlistVerified'],
-                   'drc': result['verify']['drc'], 'rats': result['verify']['rats'],
-                   'reopened_parts': result['verify_parts']}
+        verified = result['verify_header'] if a.header else result['verify']
+        summary = {'plan': selected, 'netlist_verified': verified['netlistVerified'],
+                   'drc': verified['drc'], 'rats': verified['rats'],
+                   'reopened_parts': verified['parts'] if a.header else result['verify_parts']}
+        if a.header:
+            summary['interface'] = {'part': 'C56435377', 'pins': {'1': 'VIN', '2': 'MID', '3': 'GND'},
+                                    'geometry_check': 'pad-based estimated envelopes; mechanical review pending'}
         if a.manufacturing:
-            checked = subprocess.run([sys.executable, '-B', str(HERE/'check_export.py'),
+            command = [sys.executable, '-B', str(HERE/'check_export.py'),
                                       '--directory', str(export_dir), '--top', selected['top']['part'],
-                                      '--bottom', selected['bottom']['part']], capture_output=True,
-                                     encoding='utf8', errors='replace')
+                                      '--bottom', selected['bottom']['part']]
+            if a.header:
+                command += ['--header', 'C56435377']
+            checked = subprocess.run(command, capture_output=True, encoding='utf8', errors='replace')
             (logs/'export-check.json').write_text(checked.stdout, encoding='utf8')
             if checked.returncode:
                 raise RuntimeError('制造文件核对失败：' + checked.stdout + checked.stderr)

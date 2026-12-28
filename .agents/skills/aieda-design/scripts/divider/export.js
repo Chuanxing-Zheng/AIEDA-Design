@@ -6,11 +6,14 @@ const activate=async id=>{const t=await eda.dmt_EditorControl.openDocument(id);
  await eda.dmt_EditorControl.waitForDocumentReady(t);await eda.dmt_EditorControl.activateDocument(t);};
 const parts=cs=>{
  const rows=cs.map(x=>[x.getState_Designator(),x.getState_SupplierId()]).sort();
- if(JSON.stringify(rows)!==JSON.stringify([["R1",c.top],["R2",c.bottom]]))throw Error("parts");
+ const expected=[["R1",c.top],["R2",c.bottom]];if(c.header)expected.unshift(["J1",c.header]);
+ if(JSON.stringify(rows)!==JSON.stringify(expected))throw Error("parts");
 };
 const nets=n=>Object.values(JSON.parse(n).components).filter(x=>x.props?.Designator)
  .map(x=>[x.props.Designator,Object.values(x.pinInfoMap||{}).map(q=>[q.number,q.net]).sort()]).sort();
-const expected=JSON.stringify([["R1",[["1","VIN"],["2","MID"]]],["R2",[["1","MID"],["2","GND"]]]]);
+const expectedRows=[["R1",[["1","VIN"],["2","MID"]]],["R2",[["1","MID"],["2","GND"]]]];
+if(c.header)expectedRows.unshift(["J1",[["1","VIN"],["2","MID"],["3","GND"]]]);
+const expected=JSON.stringify(expectedRows);
 await activate(s[0].page[0].uuid);
 parts(await eda.sch_PrimitiveComponent.getAll());
 if(JSON.stringify(nets(await eda.sch_Netlist.getNetlist("JLCEDA")))!==expected)throw Error("schematic netlist");

@@ -6,6 +6,8 @@ Codex Agent Skill 调用嘉立创 EDA 专业版 CLI，按直流规格生成双�
 
 **参数化设计**　[运行说明与计算方法](docs/divider-design.md) · [实测摘要](docs/divider-design-report.json)。新建分压器的示例已在 EDA 4.1.128 上通过网表、DRC、飞线和制造文件一致性检查。添加 `--manufacturing` 可导出 Gerber、BOM 和贴装表。
 
+添加 `--header` 可生成带 2.54 mm 三针通孔接口的版本，J1 依次连接 VIN、MID、GND。[带接口验证报告](docs/divider-header-report.json)记录网表和镀铜钻孔检查结果。
+
 **原生演示**　[从零构建分压器并验证换料](docs/native-demo.md)已在 EDA 4.1.128 上复跑通过，包含原理图、PCB、重开检查和制造文件核对。
 
 [查看本次原生验证证据](docs/native-evidence/README.md)、[编辑器实录](docs/native-evidence/editor-recording.mp4)和[比赛完整演示](docs/competition-demo.mp4)。
